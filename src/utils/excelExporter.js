@@ -2,14 +2,14 @@ import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import { HEADER_COLORS } from './constants';
 
-export const exportToExcel = async (data) => {
+export const exportToExcel = async (data, title = 'Summary Report') => {
   if (!data) return;
 
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet('Summary');
 
-  // Title Row
-  const row1 = worksheet.addRow(["Mumbai - Dombavili € Shree Atharva - Jignesh CHS - Dec 25"]);
+  // Title Row (User defined)
+  const row1 = worksheet.addRow([title]);
   worksheet.mergeCells('A1:P1');
   row1.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: HEADER_COLORS.TITLE } };
   row1.getCell(1).font = { bold: true };
@@ -71,5 +71,7 @@ export const exportToExcel = async (data) => {
   worksheet.columns.forEach(column => { column.width = 12; });
 
   const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buffer]), "output.xlsx");
+  // Save with the user-defined title as filename
+  const filename = title ? `${title}.xlsx` : "summary_report.xlsx";
+  saveAs(new Blob([buffer]), filename);
 };
